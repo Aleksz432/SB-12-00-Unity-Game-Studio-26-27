@@ -4403,6 +4403,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -3.51
       objectReference: {fileID: 0}
+    - target: {fileID: 7673248491457651166, guid: ddc54997461222946b3b15aae65b1a32, type: 3}
+      propertyPath: orthographic
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8688669931774102320, guid: ddc54997461222946b3b15aae65b1a32, type: 3}
       propertyPath: m_Name
       value: Player
