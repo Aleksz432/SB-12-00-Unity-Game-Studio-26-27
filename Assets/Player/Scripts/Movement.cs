@@ -22,8 +22,8 @@ public class Movement : MonoBehaviour
     public float stamina;
 
     private CharacterController controller;
-    private float sprintCooldownRemaining;
     private float verticalSpeed;
+    private bool sprintExhausted;
 
     public bool IsRunning { get; private set; }
     public float MoveAmount { get; private set; }
@@ -44,7 +44,7 @@ public class Movement : MonoBehaviour
 
     private void Update()
     {
-        Move(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"), Input.GetKey(KeyCode.LeftShift));
+        Move(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"), Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
     }
 
     private void Move(float horizontal, float vertical, bool sprintHeld)
@@ -80,12 +80,7 @@ public class Movement : MonoBehaviour
                 transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
         }
         // Drain stamina while sprinting; recover it while walking or standing still.
-        if (sprintCooldownRemaining > 0f)
-            sprintCooldownRemaining = Mathf.Max(0f, sprintCooldownRemaining - Time.deltaTime);
-        if (sprintHeld && stamina <= 0f && sprintCooldownRemaining <= 0f)
-            sprintCooldownRemaining = 5f;
-        IsRunning = sprintHeld && sprintCooldownRemaining <= 0f && MoveAmount > 0.1f && stamina > 0f;
-        stamina = Mathf.Clamp(stamina + (IsRunning ? -20f : 15f) * Time.deltaTime, 0f, maxStamina);
+        UpdateStamina(sprintHeld, Time.deltaTime);
 
         float speed = IsRunning ? walkSpeed * runMultiplier : walkSpeed;
         if (controller.isGrounded && verticalSpeed < 0f)
@@ -96,5 +91,13 @@ public class Movement : MonoBehaviour
         // Update the optional debug/status label.
         if (txtObj != null)
             txtObj.text = $"is Running? = {IsRunning}, Stamina = {stamina}";
+    }
+
+    private void UpdateStamina(bool sprintHeld, float deltaTime)
+    {
+        if (!sprintHeld) sprintExhausted = false;
+        IsRunning = sprintHeld && !sprintExhausted && MoveAmount > 0.1f && stamina > 0f;
+        stamina = Mathf.Clamp(stamina + (IsRunning ? -20f : 10f) * deltaTime, 0f, maxStamina);
+        if (IsRunning && stamina <= 0f) sprintExhausted = true;
     }
 }

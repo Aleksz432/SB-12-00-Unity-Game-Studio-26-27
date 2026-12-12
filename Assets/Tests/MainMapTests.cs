@@ -49,6 +49,12 @@ public class MainMapTests
             .Select(i => (Transform)spawn.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
         Assert.AreEqual(6, starts.Length);
         Assert.That(starts.Any(t => Vector3.Distance(t.position + Vector3.up * .5f, player.position) < 0.35f));
+        // Під час початкового затемнення гра ще не приймає введення.
+        var pause = player.GetComponentsInParent<MonoBehaviour>().Single(c => c.GetType().Name == "GameplayPauseMenuController");
+        bool Blocked() => (bool)pause.GetType().GetProperty("BlocksGameplayInput").GetValue(pause);
+        for (int frame = 0; frame < 60 && Blocked(); frame++)
+            yield return null;
+        Assert.IsFalse(Blocked(), "MainMap input after fade");
         move = Bind<System.Action<float, float, bool>>((MonoBehaviour)player.GetComponent("Movement"), "Move");
         updateView = Bind<System.Action<System.Func<KeyCode, bool>>>((MonoBehaviour)view.GetComponent("TopDownCamera"), "UpdateView");
     }
